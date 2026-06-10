@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mycity.task.mapper.ForumCategoryMapper">
+
+    <select id="listAll" resultType="com.mycity.task.entity.ForumCategory">
+        SELECT id, name, sort, status, create_time
+        FROM forum_category
+        WHERE status = 1
+        ORDER BY sort ASC, id ASC
+    </select>
+
+</mapper>

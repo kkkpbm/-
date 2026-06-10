@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mycity.task.mapper.MessageMapper">
+
+    <select id="getListByUserId" resultType="com.mycity.task.entity.Message">
+        select
+            id,
+            user_id as userId,
+            content,
+            type,
+            is_read as isRead,
+            create_time as createTime
+        from message
+        where user_id = #{userId}
+        order by create_time desc
+    </select>
+
+    <update id="markAsRead">
+        update message
+        set is_read = 1
+        where id = #{id}
+    </update>
+
+    <!-- 插入消息（用户提交任务时自动发送） -->
+    <insert id="insert">
+        insert into message(user_id, content, type, is_read, create_time)
+        values(#{userId}, #{content}, #{type}, #{isRead}, now())
+    </insert>
+
+</mapper>

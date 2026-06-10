@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 对应你的 TaskAcceptMapper 接口 -->
+<mapper namespace="com.mycity.task.mapper.TaskAcceptMapper">
+
+    <!-- 插入接单记录 -->
+    <insert id="insert">
+        INSERT INTO task_accept (
+            task_id,
+            user_id,
+            status,
+            create_time
+        ) VALUES (
+                     #{taskId},
+                     #{userId},
+                     #{status},
+                     #{createTime}
+                 )
+    </insert>
+    <!-- 根据 taskId 和 userId 查询接单记录 -->
+    <select id="getByTaskIdAndUserId" resultType="com.mycity.task.entity.TaskAccept">
+        select * from task_accept
+        where task_id = #{taskId}
+          and user_id = #{loginUserId}
+    </select>
+</mapper>

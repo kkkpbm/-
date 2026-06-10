@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mycity.task.mapper.UpdateMapper">
+
+    <!-- 更新用户信息 -->
+    <update id="updateById">
+        UPDATE user
+        <set>
+            <if test="exisUser.nickname != null and exisUser.nickname != ''">
+                nickname = #{exisUser.nickname},
+            </if>
+            <if test="exisUser.password != null and exisUser.password != ''">
+                password = #{exisUser.password},
+            </if>
+            <if test="exisUser.avatar != null">
+                avatar = #{exisUser.avatar},
+            </if>
+            <if test="exisUser.phone != null and exisUser.phone != ''">
+                phone = #{exisUser.phone},
+            </if>
+            <if test="exisUser.score != null">
+                score = #{exisUser.score},
+            </if>
+        </set>
+        WHERE id = #{exisUser.id}
+    </update>
+
+</mapper>

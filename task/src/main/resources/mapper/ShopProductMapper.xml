@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mycity.task.mapper.ShopProductMapper">
+
+    <select id="listAll" resultType="com.mycity.task.entity.ShopProduct">
+        SELECT id, name, description, icon, price, status, restaurant_id, create_time
+        FROM shop_product
+        WHERE status = 1
+        ORDER BY id ASC
+    </select>
+
+    <select id="listByRestaurantId" parameterType="java.lang.Long" resultType="com.mycity.task.entity.ShopProduct">
+        SELECT id, name, description, icon, price, status, restaurant_id, create_time
+        FROM shop_product
+        WHERE status = 1 AND restaurant_id = #{restaurantId}
+        ORDER BY id ASC
+    </select>
+
+    <insert id="insert" parameterType="com.mycity.task.entity.ShopProduct">
+        INSERT INTO shop_product (name, description, icon, price, status, restaurant_id, create_time)
+        VALUES (#{name}, #{description}, #{icon}, #{price}, #{status}, #{restaurantId}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.mycity.task.entity.ShopProduct">
+        UPDATE shop_product
+        SET name = #{name}, description = #{description}, icon = #{icon},
+            price = #{price}, restaurant_id = #{restaurantId}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE shop_product SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM shop_product WHERE id = #{id}
+    </delete>
+
+</mapper>

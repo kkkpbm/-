@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mycity.task.mapper.ForumLikeMapper">
+
+    <!-- 新增点赞 -->
+    <insert id="insert" parameterType="com.mycity.task.entity.ForumLike">
+        INSERT INTO forum_like (post_id, user_id, create_time)
+        VALUES (#{postId}, #{userId}, #{createTime})
+    </insert>
+
+    <!-- 根据帖子ID和用户ID查询 -->
+    <select id="selectByPostAndUser" resultType="com.mycity.task.entity.ForumLike">
+        SELECT id, post_id, user_id, create_time
+        FROM forum_like
+        WHERE post_id = #{postId}
+          AND user_id = #{userId}
+            LIMIT 1
+    </select>
+
+    <!-- 删除点赞 -->
+    <delete id="deleteByPostAndUser">
+        DELETE FROM forum_like
+        WHERE post_id = #{postId}
+          AND user_id = #{userId}
+    </delete>
+    <!-- 统计帖子点赞总数 -->
+    <select id="countLikeByPostId" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM forum_like
+        WHERE post_id = #{postId}
+    </select>
+
+    <!-- 查询用户点赞过的帖子ID -->
+    <select id="selectLikedPostIdsByUserId" resultType="java.lang.Long">
+        SELECT post_id FROM forum_like WHERE user_id = #{userId}
+    </select>
+
+    <!-- 查询帖子的所有点赞用户ID -->
+    <select id="selectUserIdsByPostId" resultType="java.lang.Long">
+        SELECT user_id FROM forum_like WHERE post_id = #{postId}
+    </select>
+</mapper>

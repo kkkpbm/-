@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mycity.task.mapper.TaskMapper">
+
+    <select id="getTaskById" resultType="com.mycity.task.entity.Task">
+        SELECT
+            t.id,
+            t.title,
+            t.content,
+            t.money,
+            t.status,
+            t.create_time AS createTime,
+            t.end_time AS endTime,
+            t.user_id AS userId,
+            t.server_module AS serverModule,
+            u.nickname
+        FROM task t
+                 LEFT JOIN user u ON t.user_id = u.id
+        WHERE t.id = #{id}
+    </select>
+
+    <update id="cancelTaskById">
+        UPDATE task
+        SET status = 3
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insert" parameterType="com.mycity.task.entity.Task"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO task (
+            user_id,
+            title,
+            content,
+            money,
+            status,
+            end_time,
+            create_time,
+            server_module,
+            audit_status
+        ) VALUES (
+                     #{userId},
+                     #{title},
+                     #{content},
+                     #{money},
+                     #{status},
+                     #{endTime},
+                     #{createTime},
+                     #{serverModule},
+                     0
+                 )
+    </insert>
+
+    <select id="selectPage" resultType="com.mycity.task.entity.Task">
+        SELECT
+        id,
+        user_id,
+        title,
+        content,
+        money,
+        status,
+        create_time,
+        end_time,
+        server_module
+        FROM task
+        WHERE audit_status = 1
+        <if test="serverModule != null">
+            AND server_module = #{serverModule}
+        </if>
+        <if test="serverModule == null">
+            AND server_module != 6
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (title LIKE CONCAT('%', #{keyword}, '%')
+                 OR content LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM task
+        WHERE audit_status = 1
+        <if test="serverModule != null">
+            AND server_module = #{serverModule}
+        </if>
+        <if test="serverModule == null">
+            AND server_module != 6
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (title LIKE CONCAT('%', #{keyword}, '%')
+                 OR content LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+    </select>
+
+    <select id="listAll" resultType="com.mycity.task.entity.Task">
+        SELECT * FROM task
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="getNewTaskList" resultType="com.mycity.task.entity.Task">
+        SELECT
+            id,
+            user_id,
+            title,
+            content,
+            money,
+            status,
+            create_time,
+            end_time,
+            server_module
+        FROM task
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectHomeList" resultType="com.mycity.task.entity.Task">
+        SELECT * FROM task WHERE audit_status = 1 AND status = 0 AND server_module != 6
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectWaitAuditList" resultType="com.mycity.task.entity.Task">
+        SELECT * FROM task WHERE audit_status = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <update id="updateAuditStatus">
+        UPDATE task
+        SET audit_status = #{auditStatus}
+        WHERE id = #{taskId}
+    </update>
+
+    <select id="getMyPublishTasks" resultType="com.mycity.task.entity.Task">
+        SELECT
+        id,
+        user_id,
+        title,
+        content,
+        money,
+        status,
+        create_time,
+        end_time,
+        audit_status
+        FROM task
+        WHERE user_id = #{userId}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+
+    <update id="updateById" parameterType="com.mycity.task.entity.Task">
+        update task
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="money != null">money = #{money},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="auditStatus != null">audit_status = #{auditStatus},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+
+    <!-- 删除任务 -->
+    <delete id="deleteById">
+        DELETE FROM task WHERE id = #{taskId}
+    </delete>
+
+    <!-- 接单乐观锁 -->
+    <update id="updateTaskStatusWhenReceive">
+        UPDATE task
+        SET status = 1
+        WHERE id = #{taskId}
+        AND status = 0
+    </update>
+
+</mapper>

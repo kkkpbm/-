@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mycity.task.mapper.SecondHandItemMapper">
+
+    <insert id="insert" parameterType="com.mycity.task.entity.SecondHandItem" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO second_hand_item (title, content, price, original_price, category_id, user_id, status, view_count, collect_count, images, create_time, update_time)
+        VALUES (#{title}, #{content}, #{price}, #{originalPrice}, #{categoryId}, #{userId}, #{status}, #{viewCount}, #{collectCount}, #{images}, NOW(), NOW())
+    </insert>
+
+    <update id="update" parameterType="com.mycity.task.entity.SecondHandItem">
+        UPDATE second_hand_item
+        SET title=#{title}, content=#{content}, price=#{price}, original_price=#{originalPrice},
+            category_id=#{categoryId}, images=#{images}, update_time=NOW()
+        WHERE id=#{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM second_hand_item WHERE id=#{id}
+    </delete>
+
+    <select id="getById" resultType="com.mycity.task.entity.SecondHandItem">
+        SELECT i.*, u.nickname AS userName, c.name AS categoryName
+        FROM second_hand_item i
+        LEFT JOIN user u ON i.user_id = u.id
+        LEFT JOIN second_hand_category c ON i.category_id = c.id
+        WHERE i.id=#{id}
+    </select>
+
+    <select id="listAll" resultType="com.mycity.task.entity.SecondHandItem">
+        SELECT i.*, u.nickname AS userName, c.name AS categoryName
+        FROM second_hand_item i
+        LEFT JOIN user u ON i.user_id = u.id
+        LEFT JOIN second_hand_category c ON i.category_id = c.id
+        WHERE i.status = 0
+        ORDER BY i.create_time DESC
+    </select>
+
+    <select id="listByCategory" resultType="com.mycity.task.entity.SecondHandItem">
+        SELECT i.*, u.nickname AS userName, c.name AS categoryName
+        FROM second_hand_item i
+        LEFT JOIN user u ON i.user_id = u.id
+        LEFT JOIN second_hand_category c ON i.category_id = c.id
+        WHERE i.category_id = #{categoryId} AND i.status = 0
+        ORDER BY i.create_time DESC
+    </select>
+
+    <select id="listByUserId" resultType="com.mycity.task.entity.SecondHandItem">
+        SELECT i.*, u.nickname AS userName, c.name AS categoryName
+        FROM second_hand_item i
+        LEFT JOIN user u ON i.user_id = u.id
+        LEFT JOIN second_hand_category c ON i.category_id = c.id
+        WHERE i.user_id = #{userId}
+        ORDER BY i.create_time DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE second_hand_item SET status=#{status}, update_time=NOW() WHERE id=#{id}
+    </update>
+
+    <update id="incrementViewCount">
+        UPDATE second_hand_item SET view_count=view_count+1 WHERE id=#{id}
+    </update>
+
+    <update id="incrementCollectCount">
+        UPDATE second_hand_item SET collect_count=collect_count+1 WHERE id=#{id}
+    </update>
+
+    <update id="decrementCollectCount">
+        UPDATE second_hand_item SET collect_count=collect_count-1 WHERE id=#{id}
+    </update>
+
+    <update id="updateStatusWithOptimisticLock">
+        UPDATE second_hand_item
+        SET status = #{status}, update_time = NOW()
+        WHERE id = #{id} AND status = 0
+    </update>
+
+</mapper>

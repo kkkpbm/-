@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mycity.task.mapper.TakeawayOrderMapper">
+
+    <insert id="insert" parameterType="com.mycity.task.entity.TakeawayOrder">
+        INSERT INTO takeaway_order (
+            order_no, user_id, restaurant_id, restaurant_name,
+            product_ids, product_names, total_price, status,
+            address, phone, remark, create_time, update_time
+        ) VALUES (
+            #{orderNo}, #{userId}, #{restaurantId}, #{restaurantName},
+            #{productIds}, #{productNames}, #{totalPrice}, #{status},
+            #{address}, #{phone}, #{remark}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <select id="getById" parameterType="java.lang.Long" resultType="com.mycity.task.entity.TakeawayOrder">
+        SELECT * FROM takeaway_order WHERE id = #{id}
+    </select>
+
+    <select id="getByOrderNo" parameterType="java.lang.String" resultType="com.mycity.task.entity.TakeawayOrder">
+        SELECT * FROM takeaway_order WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="listByUserId" parameterType="java.lang.Long" resultType="com.mycity.task.entity.TakeawayOrder">
+        SELECT * FROM takeaway_order WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+    <select id="listAll" resultType="com.mycity.task.entity.TakeawayOrder">
+        SELECT * FROM takeaway_order ORDER BY create_time DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE takeaway_order 
+        SET status = #{status}, 
+            admin_remark = #{adminRemark},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mycity.task.mapper.SecondHandOrderMapper">
+    
+    <insert id="insert" parameterType="com.mycity.task.entity.SecondHandOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO second_hand_order (order_no, buyer_id, seller_id, item_id, price, status, address, remark)
+        VALUES (#{orderNo}, #{buyerId}, #{sellerId}, #{itemId}, #{price}, #{status}, #{address}, #{remark})
+    </insert>
+    
+    <update id="update" parameterType="com.mycity.task.entity.SecondHandOrder">
+        UPDATE second_hand_order
+        SET status=#{status}, address=#{address}, remark=#{remark}, update_time=NOW()
+        WHERE id=#{id}
+    </update>
+    
+    <select id="getById" resultType="com.mycity.task.entity.SecondHandOrder">
+        SELECT o.*, i.title AS itemTitle, b.nickname AS buyerName, s.nickname AS sellerName
+        FROM second_hand_order o
+        LEFT JOIN second_hand_item i ON o.item_id = i.id
+        LEFT JOIN user b ON o.buyer_id = b.id
+        LEFT JOIN user s ON o.seller_id = s.id
+        WHERE o.id=#{id}
+    </select>
+    
+    <select id="getByOrderNo" resultType="com.mycity.task.entity.SecondHandOrder">
+        SELECT o.*, i.title AS itemTitle, b.nickname AS buyerName, s.nickname AS sellerName
+        FROM second_hand_order o
+        LEFT JOIN second_hand_item i ON o.item_id = i.id
+        LEFT JOIN user b ON o.buyer_id = b.id
+        LEFT JOIN user s ON o.seller_id = s.id
+        WHERE o.order_no=#{orderNo}
+    </select>
+    
+    <select id="listByBuyerId" resultType="com.mycity.task.entity.SecondHandOrder">
+        SELECT o.*, i.title AS itemTitle, b.nickname AS buyerName, s.nickname AS sellerName
+        FROM second_hand_order o
+        LEFT JOIN second_hand_item i ON o.item_id = i.id
+        LEFT JOIN user b ON o.buyer_id = b.id
+        LEFT JOIN user s ON o.seller_id = s.id
+        WHERE o.buyer_id=#{buyerId}
+        ORDER BY o.create_time DESC
+    </select>
+    
+    <select id="listBySellerId" resultType="com.mycity.task.entity.SecondHandOrder">
+        SELECT o.*, i.title AS itemTitle, b.nickname AS buyerName, s.nickname AS sellerName
+        FROM second_hand_order o
+        LEFT JOIN second_hand_item i ON o.item_id = i.id
+        LEFT JOIN user b ON o.buyer_id = b.id
+        LEFT JOIN user s ON o.seller_id = s.id
+        WHERE o.seller_id=#{sellerId}
+        ORDER BY o.create_time DESC
+    </select>
+    
+    <update id="updateStatus">
+        UPDATE second_hand_order SET status=#{status} WHERE id=#{id}
+    </update>
+    
+    <update id="updatePayTime">
+        UPDATE second_hand_order SET pay_time=NOW(), status=1 WHERE id=#{id}
+    </update>
+    
+    <update id="updateShipTime">
+        UPDATE second_hand_order SET ship_time=NOW(), status=2 WHERE id=#{id}
+    </update>
+    
+    <update id="updateFinishTime">
+        UPDATE second_hand_order SET finish_time=NOW(), status=3 WHERE id=#{id}
+    </update>
+</mapper>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mycity.task.mapper.SignRecordMapper">
+
+    <select id="getByUserIdAndDate" resultType="com.mycity.task.entity.SignRecord">
+        SELECT id, user_id, sign_date, continuous_days, reward_score, create_time
+        FROM sign_record
+        WHERE user_id = #{userId} AND sign_date = #{signDate}
+    </select>
+
+    <select id="getLatestByUserId" resultType="com.mycity.task.entity.SignRecord">
+        SELECT id, user_id, sign_date, continuous_days, reward_score, create_time
+        FROM sign_record
+        WHERE user_id = #{userId}
+        ORDER BY sign_date DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.mycity.task.entity.SignRecord">
+        INSERT INTO sign_record (user_id, sign_date, continuous_days, reward_score, create_time)
+        VALUES (#{userId}, #{signDate}, #{continuousDays}, #{rewardScore}, #{createTime})
+    </insert>
+
+    <select id="getListByUserId" resultType="com.mycity.task.entity.SignRecord">
+        SELECT id, user_id, sign_date, continuous_days, reward_score, create_time
+        FROM sign_record
+        WHERE user_id = #{userId}
+        ORDER BY sign_date DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

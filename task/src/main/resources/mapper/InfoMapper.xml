@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mycity.task.mapper.InfoMapper">
+
+    <!-- 根据用户ID查询个人信息 -->
+    <select id="getById" resultType="com.mycity.task.entity.User">
+        select id, username, nickname, avatar, score,role
+        from user
+        where id = #{userId}
+    </select>
+    <!-- 查询所有用户 -->
+    <select id="selectAllUser" resultType="com.mycity.task.entity.User">
+        SELECT id,username,nickname,avatar,score,role,phone,create_time
+        FROM user
+    </select>
+    <!-- 查询所有admin -->
+    <!-- 查询所有管理员 ID -->
+    <select id="findAllAdminIds" resultType="java.lang.Long">
+        SELECT id
+        FROM user
+        WHERE role = 1
+    </select>
+
+    <!-- 删除用户 -->
+    <delete id="deleteById">
+        DELETE FROM user WHERE id = #{userId}
+    </delete>
+
+    <!-- 管理统计 -->
+    <select id="getStatistics" resultType="java.util.HashMap">
+        SELECT
+            (SELECT COUNT(*) FROM user) AS totalUsers,
+            (SELECT COUNT(*) FROM task) AS totalTasks,
+            (SELECT COUNT(*) FROM task WHERE audit_status = 0) AS pendingTasks,
+            (SELECT COUNT(*) FROM task WHERE status = 2) AS completedTasks
+    </select>
+
+
+</mapper>
